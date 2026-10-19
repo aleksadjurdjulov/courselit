@@ -16,6 +16,9 @@ export default async function LoginPage({
     const headersList = await headers();
     const session = await auth.api.getSession({
         headers: headersList,
+        query: {
+            disableCookieCache: true,
+        },
     });
     const params = await searchParams;
     const redirectTo = getSafePostLoginPath(
@@ -28,7 +31,10 @@ export default async function LoginPage({
         typeof params.email === "string" ? params.email.trim() : undefined;
     const address = await getAddressFromHeaders(headers);
 
-    if (session) {
+    // IP logout deletes the session, but the cookie cache can still look
+    // signed in. Sending that visitor back to the lesson reloads the video
+    // and the heartbeat logs them out again.
+    if (session && !notice) {
         redirect(redirectTo || "/dashboard");
     }
 

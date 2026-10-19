@@ -1,6 +1,7 @@
 "use client";
 
 import { ProfileContext } from "@components/contexts";
+import { authClient } from "@/lib/auth-client";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useContext, useEffect } from "react";
 
@@ -51,10 +52,7 @@ export default function SessionHeartbeat({
                     return;
                 }
 
-                await fetch("/api/auth/sign-out", {
-                    method: "POST",
-                    credentials: "include",
-                }).catch(() => undefined);
+                await authClient.signOut().catch(() => undefined);
                 if (stopped) {
                     return;
                 }
