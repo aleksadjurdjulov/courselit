@@ -13,7 +13,9 @@ import { usePathname } from "next/navigation";
 import { ReactNode, useState } from "react";
 import "./login-site-header.css";
 
-const MARKETING_SITE_ORIGIN = "https://www.futurefizio.com";
+export const MARKETING_SITE_ORIGIN = "https://www.futurefizio.com";
+export const TERMS_OF_USE_URL = `${MARKETING_SITE_ORIGIN}/uslovi-koriscenja`;
+export const PRIVACY_POLICY_URL = `${MARKETING_SITE_ORIGIN}/politika-privatnosti`;
 
 const NAV_LINKS = [
     { label: LOGIN_NAV_HOME, href: `${MARKETING_SITE_ORIGIN}/` },

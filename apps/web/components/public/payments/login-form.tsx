@@ -38,7 +38,10 @@ import {
 } from "@ui-config/strings";
 import { getUserProfile } from "@/app/(with-contexts)/helpers";
 import { authClient } from "@/lib/auth-client";
-import Link from "next/link";
+import {
+    PRIVACY_POLICY_URL,
+    TERMS_OF_USE_URL,
+} from "@/components/public/base-layout/login-site-header";
 import { Constants, MembershipEntityType } from "@courselit/common-models";
 import { useRecaptcha } from "@/hooks/use-recaptcha";
 import type { RuntimeLoginProvider } from "@/lib/login-providers";
@@ -346,13 +349,23 @@ export function LoginForm({
             ))}
             <Caption theme={theme.theme} className="text-center">
                 {LOGIN_FORM_DISCLAIMER}
-                <Link href="/p/terms">
-                    <span className="underline">{LOGIN_FORM_TERMS_LINK}</span>
-                </Link>
+                <a
+                    href={TERMS_OF_USE_URL}
+                    className="underline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    {LOGIN_FORM_TERMS_LINK}
+                </a>
                 {LOGIN_FORM_DISCLAIMER_AND}
-                <Link href="/p/privacy">
-                    <span className="underline">{LOGIN_FORM_PRIVACY_LINK}</span>
-                </Link>
+                <a
+                    href={PRIVACY_POLICY_URL}
+                    className="underline"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    {LOGIN_FORM_PRIVACY_LINK}
+                </a>
             </Caption>
             <RecaptchaScriptLoader />
         </div>

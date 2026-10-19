@@ -37,7 +37,10 @@ import {
     LOADING,
     TOAST_TITLE_ERROR,
 } from "@/ui-config/strings";
-import Link from "next/link";
+import {
+    PRIVACY_POLICY_URL,
+    TERMS_OF_USE_URL,
+} from "@/components/public/base-layout/login-site-header";
 import { TriangleAlert } from "lucide-react";
 import { useRecaptcha } from "@/hooks/use-recaptcha";
 import RecaptchaScriptLoader from "@/components/recaptcha-script-loader";
@@ -359,13 +362,23 @@ export default function LoginForm({
                             className="ff-login-note text-center"
                         >
                             {LOGIN_FORM_DISCLAIMER}
-                            <Link href="/p/terms" className="ff-login-link">
+                            <a
+                                href={TERMS_OF_USE_URL}
+                                className="ff-login-link"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
                                 {LOGIN_FORM_TERMS_LINK}
-                            </Link>
+                            </a>
                             {LOGIN_FORM_DISCLAIMER_AND}
-                            <Link href="/p/privacy" className="ff-login-link">
+                            <a
+                                href={PRIVACY_POLICY_URL}
+                                className="ff-login-link"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
                                 {LOGIN_FORM_PRIVACY_LINK}
-                            </Link>
+                            </a>
                         </Caption>
                     </div>
                 </div>
