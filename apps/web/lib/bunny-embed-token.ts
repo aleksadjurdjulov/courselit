@@ -72,3 +72,27 @@ export function signBunnyEmbedHtml(
         },
     );
 }
+
+export function withViewer(html: string, email: string): string {
+    const viewer = email.trim();
+    if (!viewer || !html) {
+        return html;
+    }
+
+    return html.replace(
+        /https:\/\/player\.mediadelivery\.net\/embed\/[^"'\s]+/g,
+        (url) => {
+            const encodedAmp = /&amp;/i.test(url);
+            const decoded = url.replace(/&amp;/gi, "&");
+            let parsed: URL;
+            try {
+                parsed = new URL(decoded);
+            } catch {
+                return url;
+            }
+            parsed.searchParams.set("viewer", viewer);
+            const next = parsed.toString();
+            return encodedAmp ? next.replace(/&/g, "&amp;") : next;
+        },
+    );
+}

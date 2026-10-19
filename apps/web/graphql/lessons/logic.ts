@@ -38,7 +38,7 @@ import ActivityModel from "@/models/Activity";
 import UserModel from "../../models/User";
 import { replaceTempMediaWithSealedMediaInProseMirrorDoc } from "@/lib/replace-temp-media-with-sealed-media-in-prosemirror-doc";
 import { canManageCourseInContext } from "../courses/permissions";
-import { signBunnyEmbedHtml } from "@/lib/bunny-embed-token";
+import { signBunnyEmbedHtml, withViewer } from "@/lib/bunny-embed-token";
 
 const { permissions, quiz, scorm } = constants;
 
@@ -170,13 +170,14 @@ export const getLessonDetails = async (
         return removeCorrectAnswersProp(lesson);
     }
 
-    await applyBunnyEmbedToken(lesson);
+    await applyBunnyEmbedPresentation(lesson, ctx.user?.email);
 
     return lesson;
 };
 
-async function applyBunnyEmbedToken(
+async function applyBunnyEmbedPresentation(
     lesson: Lesson & { unmarkModified(path: string): void },
+    viewerEmail?: string,
 ) {
     if (lesson.type !== constants.embed) {
         return;
@@ -191,24 +192,27 @@ async function applyBunnyEmbedToken(
         courseId: lesson.courseId,
         domain: lesson.domain,
     })
-        .select("bunnyEmbedTokenKey")
+        .select("bunnyEmbedTokenKey viewerWatermark")
         .lean();
-    const tokenKey = course?.bunnyEmbedTokenKey?.trim();
-    if (!tokenKey) {
-        return;
-    }
 
-    const signedValue = signBunnyEmbedHtml(content.value, tokenKey);
-    if (signedValue === content.value) {
+    let value = content.value;
+    const tokenKey = course?.bunnyEmbedTokenKey?.trim();
+    if (tokenKey) {
+        value = signBunnyEmbedHtml(value, tokenKey);
+    }
+    if (course?.viewerWatermark && viewerEmail?.trim()) {
+        value = withViewer(value, viewerEmail);
+    }
+    if (value === content.value) {
         return;
     }
 
     lesson.content = {
         ...content,
-        value: signedValue,
+        value,
     };
-    // The saved lesson stays unsigned so clearing the key, or turning Bunny
-    // auth off, serves the original embed again.
+    // The saved lesson stays unchanged. Token and viewer are added only on
+    // the HTML sent to the browser.
     lesson.unmarkModified("content");
 }
 
@@ -223,19 +227,23 @@ export const signLessonEmbed = async (
         courseId,
         domain: ctx.subdomain._id,
     })
-        .select("creatorId bunnyEmbedTokenKey")
+        .select("creatorId bunnyEmbedTokenKey viewerWatermark")
         .lean();
 
     if (!course || !canManageCourseInContext(course, ctx)) {
         throw new Error(responses.action_not_allowed);
     }
 
+    let result = html;
     const tokenKey = String(course.bunnyEmbedTokenKey || "").trim();
-    if (!tokenKey) {
-        return html;
+    if (tokenKey) {
+        result = signBunnyEmbedHtml(result, tokenKey);
+    }
+    if (course.viewerWatermark && ctx.user?.email?.trim()) {
+        result = withViewer(result, ctx.user.email);
     }
 
-    return signBunnyEmbedHtml(html, tokenKey);
+    return result;
 };
 
 export type LessonWithStringContent = Omit<Lesson, "content"> & {

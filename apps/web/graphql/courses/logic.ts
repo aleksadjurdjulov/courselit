@@ -273,6 +273,20 @@ export const updateCourse = async (
             continue;
         }
 
+        if (key === "viewerWatermark") {
+            const courseDocument = course as any;
+            if (!courseDocument.schema.path("viewerWatermark")) {
+                courseDocument.schema.add({
+                    viewerWatermark: { type: Boolean, default: false },
+                });
+            }
+            courseDocument.set(
+                "viewerWatermark",
+                Boolean(courseData.viewerWatermark),
+            );
+            continue;
+        }
+
         if (
             key === "published" &&
             !checkPermission(ctx.user.permissions, [permissions.publishCourse])

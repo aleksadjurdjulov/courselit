@@ -2265,6 +2265,79 @@ describe("updateCourse", () => {
         expect(cleared?.bunnyEmbedTokenKey).toBe("");
     });
 
+    it("stores viewer watermark per course and defaults it to off", async () => {
+        expect(
+            courseTypes.courseType.getFields().viewerWatermark,
+        ).toBeDefined();
+        expect(
+            courseTypes.courseUpdateInput.getFields().viewerWatermark,
+        ).toBeDefined();
+        expect(
+            courseTypes.courseType.getFields().viewerWatermark.resolve?.({
+                viewerWatermark: undefined,
+            }),
+        ).toBe(false);
+
+        const course = await CourseModel.create({
+            domain: testDomain._id,
+            courseId: id("watermark-course"),
+            title: id("watermark-course-title"),
+            creatorId: adminUser.userId,
+            lessons: [],
+            type: "course",
+            privacy: "unlisted",
+            costType: "free",
+            cost: 0,
+            slug: id("watermark-course-slug"),
+            published: false,
+        });
+        const ctx = {
+            subdomain: testDomain,
+            user: adminUser,
+            address: "",
+        };
+        const created = await CourseModel.findOne({
+            courseId: course.courseId,
+        }).select("viewerWatermark");
+        expect(created?.viewerWatermark).toBe(false);
+
+        const enabled = await updateCourse(
+            {
+                id: course.courseId,
+                viewerWatermark: true,
+            },
+            ctx,
+        );
+        expect(enabled.viewerWatermark).toBe(true);
+
+        const disabled = await updateCourse(
+            {
+                id: course.courseId,
+                viewerWatermark: false,
+            },
+            ctx,
+        );
+        expect(disabled.viewerWatermark).toBe(false);
+        const stored = await CourseModel.findOne({
+            courseId: course.courseId,
+        }).select("viewerWatermark");
+        expect(stored?.viewerWatermark).toBe(false);
+
+        await CourseModel.updateOne(
+            { courseId: course.courseId },
+            { $unset: { viewerWatermark: "" } },
+        );
+        const retitled = await updateCourse(
+            {
+                id: course.courseId,
+                title: id("watermark-course-title-2"),
+            },
+            ctx,
+        );
+        expect(retitled.title).toBe(id("watermark-course-title-2"));
+        expect(retitled.viewerWatermark).toBe(false);
+    });
+
     it("updates one property on an incomplete draft blog", async () => {
         const course = await CourseModel.create({
             domain: testDomain._id,

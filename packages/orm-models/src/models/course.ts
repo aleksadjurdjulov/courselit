@@ -87,6 +87,7 @@ export const CourseSchema = new mongoose.Schema<InternalCourse>(
         certificate: Boolean,
         discussions: { type: Boolean, required: true, default: false },
         bunnyEmbedTokenKey: { type: String },
+        viewerWatermark: { type: Boolean, required: true, default: false },
     },
     {
         timestamps: true,

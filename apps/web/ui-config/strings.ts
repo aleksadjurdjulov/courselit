@@ -189,6 +189,11 @@ export const BUNNY_EMBED_TOKEN_SAVED = "Bunny token je sačuvan";
 export const BUNNY_EMBED_TOKEN_REMOVED = "Bunny token je uklonjen";
 export const BUNNY_EMBED_TOKEN_SAVE_FAILED = "Bunny token nije sačuvan";
 export const BUNNY_EMBED_TOKEN_REMOVE = "Ukloni ključ";
+export const BUNNY_VIEWER_WATERMARK_TITLE = "Viewer watermark";
+export const BUNNY_VIEWER_WATERMARK_DESCRIPTION =
+    "Na Bunny playeru prikazuje email ulogovanog naloga. Radi sa player.mediadelivery.net kada je custom head HTML uključen u Bunny Stream biblioteci. Sačuvani embed u lekciji ostaje neizmenjen.";
+export const BUNNY_VIEWER_WATERMARK_ENABLED = "Vodeni žig je uključen";
+export const BUNNY_VIEWER_WATERMARK_DISABLED = "Vodeni žig je isključen";
 export const COURSE_DISCUSSIONS_ADMIN_NO_REPORTS = "Nema prijava";
 export const COURSE_DISCUSSIONS_ADMIN_NO_REPORTS_DESCRIPTION =
     "Prijavljeni komentari iz diskusija će se pojaviti ovde.";

@@ -12,5 +12,11 @@ if (!CourseModel.schema.path("bunnyEmbedTokenKey")) {
     });
 }
 
+if (!CourseModel.schema.path("viewerWatermark")) {
+    CourseModel.schema.add({
+        viewerWatermark: { type: Boolean, default: false },
+    });
+}
+
 export type { InternalCourse };
 export default CourseModel;

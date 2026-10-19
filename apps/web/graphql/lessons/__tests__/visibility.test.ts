@@ -19,6 +19,7 @@ import {
     BUNNY_EMBED_TOKEN_TTL_SECONDS,
     signBunnyEmbedHtml,
     signBunnyEmbedUrl,
+    withViewer,
 } from "@/lib/bunny-embed-token";
 
 jest.mock("@/services/medialit", () => ({
@@ -666,6 +667,32 @@ describe("Bunny embed view token", () => {
             `token=${expectedToken}`,
         );
     });
+
+    it("adds the viewer email only on the new Bunny player", () => {
+        const playerHtml = `<iframe src="https://player.mediadelivery.net/embed/759/${videoId}?token=abc&expires=1"></iframe>`;
+        const marked = withViewer(playerHtml, "  student@example.com  ");
+        const url = new URL(marked.match(/src="([^"]+)"/)![1]);
+
+        expect(url.searchParams.get("viewer")).toBe("student@example.com");
+        expect(url.searchParams.get("token")).toBe("abc");
+        expect(url.searchParams.get("expires")).toBe("1");
+        expect(withViewer(embedHtml, "student@example.com")).toBe(embedHtml);
+        expect(withViewer(playerHtml, "   ")).toBe(playerHtml);
+
+        const encoded = withViewer(
+            `<iframe src="https://player.mediadelivery.net/embed/759/${videoId}?autoplay=false&amp;preload=true"></iframe>`,
+            "student@example.com",
+        );
+        const encodedUrl = new URL(
+            encoded.match(/src="([^"]+)"/)![1].replace(/&amp;/g, "&"),
+        );
+        expect(encoded).toContain("&amp;");
+        expect(encodedUrl.searchParams.get("viewer")).toBe(
+            "student@example.com",
+        );
+        expect(encodedUrl.searchParams.get("autoplay")).toBe("false");
+        expect(encodedUrl.searchParams.get("preload")).toBe("true");
+    });
 });
 
 describe("getLessonDetails Bunny embed token", () => {
@@ -675,12 +702,15 @@ describe("getLessonDetails Bunny embed token", () => {
         '<iframe src="https://iframe.mediadelivery.net/embed/759/eb1c4f77-0cda-46be-b47d-1118ad7c2ffe"></iframe>';
     const youtubeHtml =
         '<iframe src="https://www.youtube.com/embed/abc123"></iframe>';
+    const playerHtml =
+        '<iframe src="https://player.mediadelivery.net/embed/759/eb1c4f77-0cda-46be-b47d-1118ad7c2ffe?autoplay=false"></iframe>';
 
     let testDomain: any;
     let manager: any;
     let outsider: any;
     let course: any;
     let embedLesson: any;
+    let playerLesson: any;
     let youtubeLesson: any;
     let guestCtx: any;
     let managerCtx: any;
@@ -749,6 +779,18 @@ describe("getLessonDetails Bunny embed token", () => {
             published: true,
             requiresEnrollment: false,
             content: { value: embedHtml },
+            creatorId: manager.userId,
+            groupId,
+        });
+        playerLesson = await LessonModel.create({
+            domain: testDomain._id,
+            courseId: course.courseId,
+            lessonId: localId("player"),
+            title: "Bunny player",
+            type: Constants.LessonType.EMBED,
+            published: true,
+            requiresEnrollment: false,
+            content: { value: playerHtml },
             creatorId: manager.userId,
             groupId,
         });
@@ -835,5 +877,110 @@ describe("getLessonDetails Bunny embed token", () => {
         await expect(
             signLessonEmbed(course.courseId, embedHtml, outsiderCtx),
         ).rejects.toThrow(responses.action_not_allowed);
+    });
+
+    it("leaves the player embed unchanged when watermarking is off", async () => {
+        course.viewerWatermark = false;
+        course.bunnyEmbedTokenKey = "";
+        await course.save();
+
+        const lesson = await getLessonDetails(
+            playerLesson.lessonId,
+            managerCtx,
+            course.courseId,
+        );
+
+        expect(lesson.content.value).toBe(playerHtml);
+        expect(
+            await signLessonEmbed(course.courseId, playerHtml, managerCtx),
+        ).toBe(playerHtml);
+    });
+
+    it("adds the logged-in email on the new player without storing it", async () => {
+        course.viewerWatermark = true;
+        course.bunnyEmbedTokenKey = "";
+        await course.save();
+
+        const lesson = await getLessonDetails(
+            playerLesson.lessonId,
+            managerCtx,
+            course.courseId,
+        );
+        const url = new URL(lesson.content.value.match(/src="([^"]+)"/)[1]);
+
+        expect(url.searchParams.get("viewer")).toBe(manager.email);
+        expect(url.searchParams.get("autoplay")).toBe("false");
+        expect(url.searchParams.has("token")).toBe(false);
+
+        const stored = await LessonModel.findOne({
+            lessonId: playerLesson.lessonId,
+        });
+        expect(stored.content.value).toBe(playerHtml);
+
+        const guestLesson = await getLessonDetails(
+            playerLesson.lessonId,
+            guestCtx,
+            course.courseId,
+        );
+        expect(guestLesson.content.value).toBe(playerHtml);
+
+        const legacy = await getLessonDetails(
+            embedLesson.lessonId,
+            managerCtx,
+            course.courseId,
+        );
+        expect(legacy.content.value).not.toContain("viewer=");
+
+        const youtube = await getLessonDetails(
+            youtubeLesson.lessonId,
+            managerCtx,
+            course.courseId,
+        );
+        expect(youtube.content.value).toBe(youtubeHtml);
+    });
+
+    it("keeps the embed token when the viewer watermark is added", async () => {
+        course.viewerWatermark = true;
+        course.bunnyEmbedTokenKey = "library-token-key";
+        await course.save();
+
+        const lesson = await getLessonDetails(
+            playerLesson.lessonId,
+            managerCtx,
+            course.courseId,
+        );
+        const url = new URL(lesson.content.value.match(/src="([^"]+)"/)[1]);
+
+        expect(url.searchParams.get("token")).toHaveLength(64);
+        expect(url.searchParams.get("expires")).toBeTruthy();
+        expect(url.searchParams.get("viewer")).toBe(manager.email);
+
+        const preview = await signLessonEmbed(
+            course.courseId,
+            playerHtml,
+            managerCtx,
+        );
+        const previewUrl = new URL(preview.match(/src="([^"]+)"/)[1]);
+        expect(previewUrl.searchParams.get("viewer")).toBe(manager.email);
+        expect(previewUrl.searchParams.get("token")).toHaveLength(64);
+
+        const stored = await LessonModel.findOne({
+            lessonId: playerLesson.lessonId,
+        });
+        expect(stored.content.value).toBe(playerHtml);
+    });
+
+    it("stops adding the viewer after watermarking is turned off", async () => {
+        course.viewerWatermark = false;
+        course.bunnyEmbedTokenKey = "";
+        await course.save();
+
+        const lesson = await getLessonDetails(
+            playerLesson.lessonId,
+            managerCtx,
+            course.courseId,
+        );
+
+        expect(lesson.content.value).toBe(playerHtml);
     });
 });

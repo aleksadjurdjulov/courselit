@@ -9,6 +9,7 @@ export type ProductWithAdminProps = Partial<
     Omit<InternalCourse, "paymentPlans" | "bunnyEmbedTokenKey"> &
         Pick<Course, "paymentPlans"> & {
             bunnyEmbedTokenConfigured?: boolean;
+            viewerWatermark?: boolean;
             lessons: (Pick<
                 Lesson,
                 "title" | "groupId" | "lessonId" | "type" | "published"
@@ -135,6 +136,7 @@ export default function useProduct(id?: string | null): {
                     defaultPaymentPlan
                     certificate
                     bunnyEmbedTokenConfigured
+                    viewerWatermark
                 }
             }
         `;

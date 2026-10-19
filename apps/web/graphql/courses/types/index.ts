@@ -210,6 +210,10 @@ const courseType = new GraphQLObjectType({
             type: new GraphQLNonNull(GraphQLBoolean),
             resolve: (course) => Boolean(course.bunnyEmbedTokenConfigured),
         },
+        viewerWatermark: {
+            type: new GraphQLNonNull(GraphQLBoolean),
+            resolve: (course) => Boolean(course.viewerWatermark),
+        },
     },
 });
 
@@ -238,6 +242,7 @@ const courseUpdateInput = new GraphQLInputObjectType({
         certificate: { type: GraphQLBoolean },
         discussions: { type: GraphQLBoolean },
         bunnyEmbedTokenKey: { type: GraphQLString },
+        viewerWatermark: { type: GraphQLBoolean },
         lecturerId: { type: GraphQLString },
         moderatorId: { type: GraphQLString },
     },

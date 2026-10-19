@@ -39,4 +39,5 @@ export interface Course {
     moderatorId?: string;
     lecturer?: User;
     moderator?: User;
+    viewerWatermark?: boolean;
 }

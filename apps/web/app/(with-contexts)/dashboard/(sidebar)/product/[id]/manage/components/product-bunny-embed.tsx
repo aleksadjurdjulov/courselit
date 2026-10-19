@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@courselit/components-library";
 import {
     BUNNY_EMBED_TOKEN_CONFIGURED,
@@ -16,6 +17,10 @@ import {
     BUNNY_EMBED_TOKEN_SAVE_FAILED,
     BUNNY_EMBED_TOKEN_SAVED,
     BUNNY_EMBED_TOKEN_TITLE,
+    BUNNY_VIEWER_WATERMARK_DESCRIPTION,
+    BUNNY_VIEWER_WATERMARK_DISABLED,
+    BUNNY_VIEWER_WATERMARK_ENABLED,
+    BUNNY_VIEWER_WATERMARK_TITLE,
     BUTTON_SAVE,
     BUTTON_SAVING,
     TOAST_TITLE_ERROR,
@@ -33,11 +38,21 @@ const MUTATION_UPDATE_BUNNY_EMBED_TOKEN = `
     }
 `;
 
+const MUTATION_UPDATE_VIEWER_WATERMARK = `
+    mutation UpdateViewerWatermark($courseId: String!, $viewerWatermark: Boolean!) {
+        updateCourse(courseData: { id: $courseId, viewerWatermark: $viewerWatermark }) {
+            courseId
+            viewerWatermark
+        }
+    }
+`;
+
 interface ProductBunnyEmbedProps {
     product: {
         courseId?: string;
         type?: string;
         bunnyEmbedTokenConfigured?: boolean;
+        viewerWatermark?: boolean;
     };
 }
 
@@ -51,10 +66,62 @@ export default function ProductBunnyEmbed({ product }: ProductBunnyEmbedProps) {
     const [configured, setConfigured] = useState(
         Boolean(product?.bunnyEmbedTokenConfigured),
     );
+    const [viewerWatermark, setViewerWatermark] = useState(
+        Boolean(product?.viewerWatermark),
+    );
+    const [watermarkLoading, setWatermarkLoading] = useState(false);
 
     useEffect(() => {
         setConfigured(Boolean(product?.bunnyEmbedTokenConfigured));
     }, [product?.bunnyEmbedTokenConfigured]);
+
+    useEffect(() => {
+        setViewerWatermark(Boolean(product?.viewerWatermark));
+    }, [product?.viewerWatermark]);
+
+    const handleViewerWatermarkChange = async (nextValue: boolean) => {
+        const previousValue = viewerWatermark;
+        setViewerWatermark(nextValue);
+
+        if (!product?.courseId) {
+            return;
+        }
+
+        try {
+            setWatermarkLoading(true);
+            const response = await fetch
+                .setPayload({
+                    query: MUTATION_UPDATE_VIEWER_WATERMARK,
+                    variables: {
+                        courseId: product.courseId,
+                        viewerWatermark: nextValue,
+                    },
+                })
+                .build()
+                .exec();
+
+            if (response?.updateCourse) {
+                setViewerWatermark(
+                    Boolean(response.updateCourse.viewerWatermark),
+                );
+                toast({
+                    title: TOAST_TITLE_SUCCESS,
+                    description: response.updateCourse.viewerWatermark
+                        ? BUNNY_VIEWER_WATERMARK_ENABLED
+                        : BUNNY_VIEWER_WATERMARK_DISABLED,
+                });
+            }
+        } catch (err: any) {
+            setViewerWatermark(previousValue);
+            toast({
+                title: TOAST_TITLE_ERROR,
+                description: err.message,
+                variant: "destructive",
+            });
+        } finally {
+            setWatermarkLoading(false);
+        }
+    };
 
     const saveKey = async (bunnyEmbedTokenKey: string) => {
         if (!product?.courseId) {
@@ -122,8 +189,24 @@ export default function ProductBunnyEmbed({ product }: ProductBunnyEmbedProps) {
     }
 
     return (
-        <form className="space-y-8" onSubmit={handleSubmit}>
-            <div className="space-y-4">
+        <div className="space-y-8">
+            <div className="flex items-center justify-between gap-4">
+                <div className="space-y-0.5">
+                    <Label className="text-base font-semibold">
+                        {BUNNY_VIEWER_WATERMARK_TITLE}
+                    </Label>
+                    <p className="text-sm text-muted-foreground">
+                        {BUNNY_VIEWER_WATERMARK_DESCRIPTION}
+                    </p>
+                </div>
+                <Switch
+                    checked={viewerWatermark}
+                    onCheckedChange={handleViewerWatermarkChange}
+                    disabled={watermarkLoading}
+                    aria-label={BUNNY_VIEWER_WATERMARK_TITLE}
+                />
+            </div>
+            <form className="space-y-4" onSubmit={handleSubmit}>
                 <div className="space-y-0.5">
                     <Label className="text-base font-semibold">
                         {BUNNY_EMBED_TOKEN_TITLE}
@@ -168,8 +251,8 @@ export default function ProductBunnyEmbed({ product }: ProductBunnyEmbedProps) {
                         </Button>
                     )}
                 </div>
-            </div>
+            </form>
             <Separator />
-        </form>
+        </div>
     );
 }
