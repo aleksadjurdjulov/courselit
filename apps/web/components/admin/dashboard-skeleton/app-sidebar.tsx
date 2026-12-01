@@ -365,15 +365,6 @@ function getSidebarItems({
         isActive: boolean;
     }[] = [];
 
-    if (hasEnabledCommunities || enabledCommunitiesLoading) {
-        navProjectItems.push({
-            name: MY_CONTENT_FEED_TAB,
-            url: "/dashboard/my-content/feed",
-            icon: MessageCircleHeart,
-            isActive: path === "/dashboard/my-content/feed",
-        });
-    }
-
     navProjectItems.push({
         name: MY_CONTENT_PRODUCTS_TAB,
         url: "/dashboard/my-content/products",
@@ -382,6 +373,15 @@ function getSidebarItems({
             path === "/dashboard/my-content/products" ||
             path === "/dashboard/my-content",
     });
+
+    if (hasEnabledCommunities || enabledCommunitiesLoading) {
+        navProjectItems.push({
+            name: MY_CONTENT_FEED_TAB,
+            url: "/dashboard/my-content/feed",
+            icon: MessageCircleHeart,
+            isActive: path === "/dashboard/my-content/feed",
+        });
+    }
 
     return { navMainItems, navSecondaryItems, navProjectItems };
 }
