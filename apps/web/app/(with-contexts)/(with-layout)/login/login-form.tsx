@@ -47,10 +47,11 @@ import RecaptchaScriptLoader from "@/components/recaptcha-script-loader";
 import { checkPermission } from "@courselit/utils";
 import { Constants, Profile } from "@courselit/common-models";
 import { getUserProfile } from "../../helpers";
-import { ADMIN_PERMISSIONS } from "@ui-config/constants";
+import { ADMIN_PERMISSIONS, LOGIN_CODE_LENGTH } from "@ui-config/constants";
 import { authClient } from "@/lib/auth-client";
 import type { RuntimeLoginProvider } from "@/lib/login-providers";
 import ExternalLoginButton from "@/components/auth/external-login-button";
+import OtpCodeInput from "@/components/auth/otp-code-input";
 import "@/components/public/base-layout/login-site-header.css";
 
 export default function LoginForm({
@@ -140,16 +141,24 @@ export default function LoginForm({
         return true;
     }, []);
 
-    const signInUser = async function (e: FormEvent) {
-        e.preventDefault();
+    const verifyingRef = useRef(false);
+
+    const verifyCode = async function (otp: string) {
+        if (verifyingRef.current) {
+            return;
+        }
+        verifyingRef.current = true;
         try {
             setLoading(true);
+            setError("");
             const { error } = await authClient.signIn.emailOtp({
                 email: email.trim().toLowerCase(),
-                otp: code,
+                otp,
             });
             if (error) {
                 setError(`${LOGIN_ERROR_SIGNIN_PREFIX} ${error.message}`);
+                setCode("");
+                setTimeout(() => codeInputRef.current?.focus(), 0);
             } else {
                 window.location.href =
                     redirectTo ||
@@ -165,8 +174,14 @@ export default function LoginForm({
                 variant: "destructive",
             });
         } finally {
+            verifyingRef.current = false;
             setLoading(false);
         }
+    };
+
+    const signInUser = async function (e: FormEvent) {
+        e.preventDefault();
+        await verifyCode(code);
     };
 
     const getRedirectURLBasedOnProfile = (profile: Profile) => {
@@ -204,6 +219,7 @@ export default function LoginForm({
             if (error) {
                 setError(error.message as any);
             } else {
+                setCode("");
                 setShowCode(true);
             }
         } finally {
@@ -294,19 +310,14 @@ export default function LoginForm({
                                             className="mx-auto mb-4 flex w-full flex-col gap-4"
                                             onSubmit={signInUser}
                                         >
-                                            <Input
-                                                type="text"
-                                                value={code}
-                                                placeholder={
-                                                    LOGIN_CODE_PLACEHOLDER
-                                                }
-                                                required={true}
-                                                onChange={(e) =>
-                                                    setCode(e.target.value)
-                                                }
-                                                theme={theme.theme}
+                                            <OtpCodeInput
                                                 ref={codeInputRef}
-                                                className="ff-login-input"
+                                                value={code}
+                                                onChange={setCode}
+                                                onComplete={verifyCode}
+                                                length={LOGIN_CODE_LENGTH}
+                                                label={LOGIN_CODE_PLACEHOLDER}
+                                                disabled={loading}
                                             />
                                             <Button
                                                 theme={theme.theme}

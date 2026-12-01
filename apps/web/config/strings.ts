@@ -10,7 +10,7 @@ export const responses = {
     domain_super_admin_email_missing:
         "SUPER_ADMIN_EMAIL promenljiva okruženja nije definisana",
     not_valid_subscription: "Nije pronađena važeća pretplata",
-    sign_in_mail_prefix: "Prijava na",
+    sign_in_code_subject: "je Vaš kod za prijavu na",
     sign_in_mail_body: "Kliknite na sledeći link da se prijavite.",
     sign_in_link_text: "Prijavi se",
     course_enroll_email_subject_prefix: "Upisani ste na kurs:",

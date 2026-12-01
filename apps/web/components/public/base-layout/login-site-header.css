@@ -135,3 +135,85 @@ html.dark .ff-login-page {
 .ff-login .ff-login-link:hover {
     color: #00afa3;
 }
+
+/* Six-box login code input (components/auth/otp-code-input.tsx) */
+.ff-otp {
+    position: relative;
+    width: 100%;
+}
+
+.ff-otp-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    /* 16px+ keeps iOS from zooming the page on focus */
+    font-size: 16px;
+    letter-spacing: 2em;
+    -webkit-text-fill-color: transparent;
+}
+
+.ff-otp-input::selection {
+    background: transparent;
+}
+
+/* Keep browser autofill colouring from painting over the digit boxes */
+.ff-otp-input:-webkit-autofill,
+.ff-otp-input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px transparent inset;
+    transition: background-color 9999s ease-out 0s;
+}
+
+.ff-otp-input:disabled {
+    cursor: not-allowed;
+}
+
+.ff-otp-slots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.ff-otp-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 0;
+    max-width: 56px;
+    height: 60px;
+    border-radius: 10px;
+    border: 1px solid #22262d33;
+    background-color: #fff;
+    color: #22262d;
+    font-family: Satoshi, Arial, sans-serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s;
+}
+
+.ff-otp-slot.is-active {
+    border-color: #00afa3;
+    box-shadow: 0 0 0 2px #00afa333;
+}
+
+.ff-otp-caret {
+    width: 2px;
+    height: 1.6rem;
+    background-color: #22262d;
+    animation: ff-otp-blink 1s step-end infinite;
+}
+
+@keyframes ff-otp-blink {
+    50% {
+        opacity: 0;
+    }
+}

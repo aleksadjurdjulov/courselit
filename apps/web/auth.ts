@@ -11,6 +11,7 @@ import { mongodbAdapter } from "@/ba-multitenant-adapter";
 import { getBackendAddress } from "./app/actions";
 import { sso } from "@better-auth/sso";
 import constants from "@/config/constants";
+import { LOGIN_CODE_LENGTH } from "@/ui-config/constants";
 import { finalizeUserCreation } from "./graphql/users/logic";
 import { sanitizeEmail } from "./lib/sanitize-email";
 import DomainModel, { Domain } from "@models/Domain";
@@ -190,6 +191,7 @@ const createAuthConfig = (baseURL = ""): any => ({
         emailOTP({
             overrideDefaultEmailVerification: true,
             storeOTP: "hashed",
+            otpLength: LOGIN_CODE_LENGTH,
             async sendVerificationOTP({ email, otp, type }, ctx) {
                 const emailBody = pug.render(MagicCodeEmailTemplate, {
                     code: otp,
@@ -202,7 +204,7 @@ const createAuthConfig = (baseURL = ""): any => ({
 
                 await addMailJob({
                     to: [email],
-                    subject: `${responses.sign_in_mail_prefix} ${ctx!.headers?.get("host")}`,
+                    subject: `${otp} ${responses.sign_in_code_subject} ${ctx!.headers?.get("host")}`,
                     body: emailBody,
                     from: getEmailFrom({
                         name:

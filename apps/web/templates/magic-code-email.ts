@@ -11,7 +11,7 @@ ${emailBrandStyles}
     body
         div(class="email-page")
             div(class="email-card")
-                p(class="email-title") Vaš verifikacioni kod
+                p(class="email-title") Vaš kod za prijavu je:
                 div(class="otp-code") #{code}
                 div(class="email-note")
                     strong VAŽNO:

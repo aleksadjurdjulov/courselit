@@ -27,6 +27,9 @@ export const TRANSACTION_FAILED = "failed";
 
 export const CONSECUTIVE_PAYMENT_VERIFICATION_REQUEST_GAP = 2000;
 
+// Number of digits in the emailed login code (better-auth emailOTP otpLength)
+export const LOGIN_CODE_LENGTH = 6;
+
 // mime types
 export const MIMETYPE_VIDEO = ["video/mp4", "video/quicktime"];
 export const MIMETYPE_AUDIO = ["audio/mp3", "audio/mpeg"];

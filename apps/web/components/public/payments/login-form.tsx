@@ -47,10 +47,11 @@ import { useRecaptcha } from "@/hooks/use-recaptcha";
 import type { RuntimeLoginProvider } from "@/lib/login-providers";
 import RecaptchaScriptLoader from "@components/recaptcha-script-loader";
 import ExternalLoginButton from "@/components/auth/external-login-button";
+import { LOGIN_CODE_LENGTH } from "@/ui-config/constants";
 
 const loginFormSchema = z.object({
     email: z.string().email(LOGIN_SECTION_EMAIL_INVALID),
-    otp: z.string().min(6, LOGIN_OTP_MIN_LENGTH).optional(),
+    otp: z.string().min(LOGIN_CODE_LENGTH, LOGIN_OTP_MIN_LENGTH).optional(),
 });
 
 type LoginStep = "email" | "otp" | "complete";
@@ -309,6 +310,11 @@ export function LoginForm({
                                                 <Input
                                                     theme={theme.theme}
                                                     type="text"
+                                                    inputMode="numeric"
+                                                    autoComplete="one-time-code"
+                                                    maxLength={
+                                                        LOGIN_CODE_LENGTH
+                                                    }
                                                     placeholder={
                                                         LOGIN_CODE_PLACEHOLDER
                                                     }
