@@ -1,11 +1,17 @@
 import { formattedLocaleDate } from "@ui-lib/utils";
 
+// Future Fizio certificate, laid out to match the A4 landscape design
+// (FFSertifikat.pdf). All measurements are in points so the screen preview
+// and the printed/PDF output line up with the original artwork.
+const FUTURE_FIZIO_MARK = "/future-fizio-mark.svg";
+
 export default function DefaultCertificate({
     certificate,
 }: {
     certificate: Record<string, any>;
 }) {
-    const logoSrc = certificate?.logo?.file as string | undefined;
+    const logoSrc =
+        (certificate?.logo?.file as string | undefined) || FUTURE_FIZIO_MARK;
     const signatureSrc = certificate?.signatureImage?.file as
         | string
         | undefined;
@@ -14,96 +20,97 @@ export default function DefaultCertificate({
     return (
         <div className="print-root">
             <div className="certificate-container">
-                <div className="certificate-border" />
+                <div className="certificate-card">
+                    <div className="logo">
+                        <img src={logoSrc} alt="Logo" />
+                    </div>
 
-                <div className="header">
-                    {logoSrc ? (
-                        <div className="logo">
-                            <img src={logoSrc} alt="Logo" />
-                        </div>
-                    ) : null}
                     <h1 className="title">
                         {certificate?.title || "Congratulations"}
                     </h1>
                     <div className="divider" />
-                </div>
 
-                <div className="content">
-                    {certificate?.subtitle ? (
-                        <p className="subtitle">{certificate.subtitle}</p>
-                    ) : null}
-                    <h2 className="recipient-name">
-                        {certificate?.userName || "Student Name"}
-                    </h2>
-                    {certificate?.description ? (
-                        <p className="description">{certificate.description}</p>
-                    ) : null}
-                    <h3 className="course-title">
-                        {certificate?.productTitle || "Certified Course"}
-                    </h3>
-                </div>
+                    <div className="content">
+                        {certificate?.subtitle ? (
+                            <p className="subtitle">{certificate.subtitle}</p>
+                        ) : null}
+                        <h2 className="recipient-name">
+                            {certificate?.userName || "Student Name"}
+                        </h2>
+                        {certificate?.description ? (
+                            <p className="description">
+                                {certificate.description}
+                            </p>
+                        ) : null}
+                        <h3 className="course-title">
+                            {certificate?.productTitle || "Certified Course"}
+                        </h3>
+                    </div>
 
-                <div className="footer">
-                    <div className="signature-section">
+                    <div className="footer-block signature-section">
                         {signatureSrc ? (
                             <div className="signature-image">
                                 <img src={signatureSrc} alt="Signature" />
                             </div>
                         ) : null}
-                        <div className="signature-line" />
-                        <p className="signature-name">
+                        <div className="footer-line" />
+                        <p className="footer-label">
                             {certificate?.signatureName || "Instructor"}
                         </p>
                         {certificate?.signatureDesignation ? (
-                            <p className="signature-designation">
+                            <p className="footer-value">
                                 {certificate.signatureDesignation}
                             </p>
                         ) : null}
                     </div>
 
-                    <div className="date-section">
-                        <div className="date-line" />
-                        <p className="date-label">Date of Completion</p>
-                        <p className="date-value">
+                    <div className="footer-block date-section">
+                        <div className="footer-line" />
+                        <p className="footer-label">Date of Completion</p>
+                        <p className="footer-value">
                             {formattedLocaleDate(+createdAt, "long")}
                         </p>
                     </div>
-                </div>
 
-                <div className="certificate-id">
-                    <p className="certificate-id-text">
+                    <p className="certificate-id">
                         ID: {certificate?.certificateId || "N/A"}
                     </p>
                 </div>
 
                 <style>{`
+      @import url("https://api.fontshare.com/v2/css?f[]=satoshi@900&display=swap");
+      @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400&display=swap");
+
       * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
       }
-      
+
       :root { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
-      body { font-family: Arial, Helvetica, sans-serif; }
-
       .print-root {
+        --ff-teal: #00afa3;
+        --ff-ink: #22262d;
+        --ff-paper: #f7f4f0;
         min-height: 100vh;
-        background: #F3F4F6; /* screen preview background */
+        background: #e7e3de; /* screen preview background */
         display: flex;
         align-items: center;
         justify-content: center;
         padding: 1rem;
+        font-family: Manrope, Arial, Helvetica, sans-serif;
+        color: var(--ff-ink);
       }
-      
+
+      /* A4 landscape: 841.89pt x 595.28pt */
       .certificate-container {
-        width: 11in;
-        height: 8.5in;
+        width: 841.89pt;
+        height: 595.28pt;
+        flex-shrink: 0;
         margin: 0 auto;
-        background: white;
-        padding: 0.75in;
+        background: var(--ff-teal);
         position: relative;
-        box-sizing: border-box;
         overflow: hidden;
         page-break-inside: avoid;
         break-inside: avoid;
@@ -111,189 +118,149 @@ export default function DefaultCertificate({
         print-color-adjust: exact;
         box-shadow: 0 10px 30px rgba(0,0,0,0.15);
       }
-      
-      .certificate-border {
+
+      .certificate-card {
         position: absolute;
-        top: 0.25in;
-        left: 0.25in;
-        right: 0.25in;
-        bottom: 0.25in;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-      }
-      
-      .header {
+        top: 22.5pt;
+        left: 22.45pt;
+        width: 796.9pt;
+        height: 549.35pt;
+        background: var(--ff-paper);
+        border-radius: 37pt 0 37pt 0;
         text-align: center;
-        margin-bottom: 2rem;
-        position: relative;
-        z-index: 10;
       }
-      
+
       .logo {
-        margin-bottom: 1rem;
+        position: absolute;
+        top: 40.7pt;
+        left: 0;
+        right: 0;
+        height: 80.5pt;
         display: flex;
         align-items: center;
         justify-content: center;
       }
-      
+
       .logo img {
-        max-width: 80px;
-        max-height: 80px;
+        max-height: 80.5pt;
+        max-width: 240pt;
         image-rendering: auto;
       }
-      
+
       .title {
-        font-size: 2.5rem;
-        font-weight: bold;
-        color: #1A202C;
-        margin-bottom: 0.5rem;
-        letter-spacing: 1px;
+        position: absolute;
+        top: 145.8pt;
+        left: 40pt;
+        right: 40pt;
+        font-family: Satoshi, Arial, Helvetica, sans-serif;
+        font-weight: 900;
+        font-size: 40pt;
+        line-height: 55.4pt;
+        letter-spacing: 0;
+        white-space: nowrap;
+        color: var(--ff-ink);
       }
-      
+
       .divider {
-        width: 8rem;
-        height: 2px;
-        background: #000;
-        margin: 0 auto 1.5rem;
+        position: absolute;
+        top: 217.6pt;
+        left: 50%;
+        width: 157.7pt;
+        height: 2.15pt;
+        transform: translateX(-50%);
+        background: var(--ff-teal);
       }
-      
+
       .content {
-        text-align: center;
-        margin-bottom: 3rem;
-        position: relative;
-        z-index: 10;
+        position: absolute;
+        top: 240.9pt;
+        left: 80pt;
+        right: 80pt;
       }
-      
-      .subtitle {
-        font-size: 1.2rem;
-        color: #1A202C;
-        margin-bottom: 1rem;
-        font-weight: normal;
-      }
-      
-      .recipient-name {
-        font-size: 2.2rem;
-        font-weight: bold;
-        color: #1A202C;
-        margin-bottom: 1rem;
-        letter-spacing: 1px;
-      }
-      
+
+      .subtitle,
       .description {
-        font-size: 1rem;
-        color: #1A202C;
-        max-width: 24rem;
-        margin: 0 auto 1rem;
-        line-height: 1.5;
-        font-weight: normal;
+        font-size: 14pt;
+        line-height: 18.5pt;
+        font-weight: 400;
       }
-      
+
+      .recipient-name,
       .course-title {
-        font-size: 1.3rem;
-        font-weight: bold;
-        color: #1A202C;
-        margin-bottom: 0.5rem;
+        font-family: Satoshi, Arial, Helvetica, sans-serif;
+        font-weight: 900;
+        color: var(--ff-ink);
       }
-      
-      .footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        margin-top: auto;
-        position: relative;
-        z-index: 10;
+
+      .recipient-name {
+        font-size: 32.5pt;
+        line-height: 45.7pt;
+        margin-bottom: 21.8pt;
       }
-      
-      .signature-section {
-        flex: 1;
-        text-align: center;
+
+      .course-title {
+        font-size: 27pt;
+        line-height: 37.4pt;
+        margin-top: 3.4pt;
       }
-      
+
+      .footer-block {
+        position: absolute;
+        top: 469.5pt;
+        width: 157.7pt;
+      }
+
+      .signature-section { left: 97.55pt; }
+      .date-section { left: 553pt; }
+
+      .footer-line {
+        height: 1.55pt;
+        background: var(--ff-ink);
+        margin-bottom: 2pt;
+      }
+
       .signature-image {
-        margin-bottom: 0.5rem;
-        text-align: center; /* center the image within this block */
+        position: absolute;
+        bottom: 100%;
+        left: 0;
+        right: 0;
+        margin-bottom: 6pt;
       }
-      
+
       .signature-image img {
-        max-width: 100px;
-        max-height: 50px;
+        max-width: 140pt;
+        max-height: 50pt;
         image-rendering: auto;
-        display: block; /* ensure centering works regardless of parent text alignment */
-        margin: 0 auto; /* horizontally center */
+        display: block;
+        margin: 0 auto;
       }
-      
-      .signature-line {
-        width: 8rem;
-        height: 2px;
-        background: #000;
-        margin: 0 auto 0.5rem;
+
+      .footer-label {
+        font-size: 10pt;
+        line-height: 13.2pt;
       }
-      
-      .signature-name {
-        font-size: 0.9rem;
-        font-weight: normal;
-        color: #1A202C;
+
+      .footer-value {
+        font-size: 9pt;
+        line-height: 11.9pt;
+        margin-top: -1.3pt;
       }
-      
-      .signature-designation {
-        font-size: 0.8rem;
-        color: #1A202C;
-        font-weight: normal;
-      }
-      
-      .date-section {
-        flex: 1;
-        text-align: center;
-      }
-      
-      .date-line {
-        width: 8rem;
-        height: 2px;
-        background: #000;
-        margin: 0 auto 0.5rem;
-      }
-      
-      .date-label {
-        font-size: 0.9rem;
-        font-weight: normal;
-        color: #1A202C;
-      }
-      
-      .date-value {
-        font-size: 0.8rem;
-        color: #1A202C;
-        font-weight: normal;
-      }
-      
+
       .certificate-id {
         position: absolute;
-        bottom: 0.75in;
-        left: 0.75in;
-        right: 0.75in;
-        text-align: center;
-        border-top: 1px solid #ccc;
-        padding-top: 0.5rem;
-        z-index: 10;
-      }
-      
-      .certificate-id-text {
-        font-size: 0.7rem;
-        color: #888;
-        font-weight: normal;
-      }
-      
-      @media screen {
-        /* Ensure on-screen preview keeps full page visible */
-        .certificate-container { transform: none; }
+        left: 0;
+        right: 0;
+        bottom: 14pt;
+        font-size: 6.5pt;
+        color: #8a8d91;
       }
 
       @media print {
         html, body { height: auto; }
         body { margin: 0; padding: 0; background: white !important; }
-        .print-root { background: transparent; padding: 0; display: block; }
-        .certificate-container { margin: 0; box-shadow: none; width: 11in; height: 8.5in; }
-        .certificate-border { border-color: #ccc; }
-        @page { size: letter landscape; margin: 0; }
+        .print-root { background: transparent; padding: 0; display: block; min-height: 0; }
+        .certificate-container { margin: 0; box-shadow: none; }
+        @page { size: A4 landscape; margin: 0; }
       }
             `}</style>
             </div>

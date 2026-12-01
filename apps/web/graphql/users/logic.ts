@@ -1221,11 +1221,6 @@ export const getCertificateInternal = async (
         throw new Error(responses.item_not_found);
     }
 
-    const creator = (await UserModel.findOne({
-        domain: domain._id,
-        userId: course.creatorId,
-    }).lean()) as unknown as User;
-
     const template = (await CertificateTemplateModel.findOne({
         domain: domain._id,
         courseId: course.courseId,
@@ -1237,7 +1232,8 @@ export const getCertificateInternal = async (
         subtitle: template?.subtitle || "This certificate is awarded to",
         description: template?.description || "for completing the course.",
         signatureImage: template?.signatureImage || null,
-        signatureName: template?.signatureName || creator?.name,
+        signatureName:
+            template?.signatureName || domain.settings?.title || domain.name,
         signatureDesignation: template?.signatureDesignation || null,
         logo: template?.logo || domain.settings?.logo || null,
         productTitle: course?.title,

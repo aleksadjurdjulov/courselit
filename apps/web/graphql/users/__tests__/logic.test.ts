@@ -383,7 +383,7 @@ describe("Certificate generation", () => {
             subtitle: "This certificate is awarded to",
             description: "for completing the course.",
             signatureImage: null,
-            signatureName: undefined,
+            signatureName: "Test Domain",
             signatureDesignation: null,
             logo: mockDomain.settings.logo,
             productTitle: "Test Course",
@@ -565,7 +565,7 @@ describe("Certificate generation", () => {
             subtitle: "This certificate is awarded to",
             description: "for completing the course.",
             signatureImage: null,
-            signatureName: "Jane Smith",
+            signatureName: "Test Domain",
             signatureDesignation: null,
             logo: mockDomain.settings.logo,
             productTitle: "Test Course",
@@ -693,7 +693,7 @@ describe("Certificate generation", () => {
         expect(result.userName).toBe("john@example.com");
     });
 
-    it("should use creator name as fallback when template signatureName is missing", async () => {
+    it("should prefer template signatureName over the school name", async () => {
         // Create test data with template missing signatureName
         await UserModel.create({
             userId: "user-123",
@@ -746,6 +746,57 @@ describe("Certificate generation", () => {
         const result = await getCertificate("cert-123", mockCtx);
 
         expect(result.signatureName).toBe("Template Signature");
+    });
+
+    it("should use the school title, not the course creator, as signatureName fallback", async () => {
+        await UserModel.create({
+            userId: "user-123",
+            name: "John Doe",
+            email: "john@example.com",
+            domain: testDomain._id,
+            unsubscribeToken: "unsubscribe-token-user",
+        });
+
+        await UserModel.create({
+            userId: "creator-123",
+            name: "Jane Smith",
+            email: "jane@example.com",
+            domain: testDomain._id,
+            unsubscribeToken: "unsubscribe-token-creator",
+        });
+
+        await CourseModel.create({
+            courseId: "course-123",
+            title: "Test Course",
+            creatorId: "creator-123",
+            pageId: "page-123",
+            domain: testDomain._id,
+            type: "course",
+            privacy: "public",
+            costType: "free",
+            cost: 0,
+            slug: "test-course-school-name",
+        });
+
+        await CertificateModel.create({
+            certificateId: "cert-123",
+            userId: "user-123",
+            courseId: "course-123",
+            domain: testDomain._id,
+        });
+
+        const ctxWithSchoolTitle = {
+            ...mockCtx,
+            subdomain: {
+                _id: testDomain._id,
+                name: testDomain.name,
+                settings: { title: "Future Fizio Hub" },
+            },
+        };
+
+        const result = await getCertificate("cert-123", ctxWithSchoolTitle);
+
+        expect(result.signatureName).toBe("Future Fizio Hub");
     });
 
     it("should use domain logo as fallback when template logo is missing", async () => {
@@ -919,7 +970,7 @@ describe("Certificate generation", () => {
             mockCtx,
         );
 
-        expect(result.signatureName).toBe(undefined);
+        expect(result.signatureName).toBe("Test Domain");
     });
 
     it("should handle missing course pageId gracefully", async () => {
