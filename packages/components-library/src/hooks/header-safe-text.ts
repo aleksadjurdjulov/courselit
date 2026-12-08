@@ -79,10 +79,14 @@ const TRANSLITERATION: Record<string, string> = {
 };
 
 export function toHeaderSafeText(value: string): string {
-    return Array.from(value)
+    const withoutDiacritics = Array.from(value)
         .map((char) => TRANSLITERATION[char] ?? char)
         .join("")
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^\x20-\x7e]/gu, "_");
+        .replace(/[\u0300-\u036f]/g, "");
+
+    // Per code point (not per UTF-16 unit), so an emoji becomes one "_".
+    return Array.from(withoutDiacritics)
+        .map((char) => (/^[\x20-\x7e]$/.test(char) ? char : "_"))
+        .join("");
 }
