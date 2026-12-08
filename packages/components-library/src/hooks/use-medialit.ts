@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Upload as TUSUpload, UploadOptions } from "tus-js-client";
+import { toHeaderSafeText } from "./header-safe-text";
 
 interface UseMediaLitProps {
     signatureEndpoint: string;
@@ -58,10 +59,17 @@ export function useMediaLit({
                             "x-medialit-signature": signature,
                         },
                         metadata: {
-                            fileName: fileToUpload.name,
+                            fileName: toHeaderSafeText(fileToUpload.name),
                             mimeType: fileToUpload.type,
                             access,
                             ...metadata,
+                            ...(typeof metadata.caption === "string"
+                                ? {
+                                      caption: toHeaderSafeText(
+                                          metadata.caption,
+                                      ),
+                                  }
+                                : {}),
                         },
                         onProgress: (bytesUploaded, bytesTotal) => {
                             const percentage =
