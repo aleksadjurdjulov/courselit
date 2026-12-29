@@ -2,6 +2,7 @@ import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { CommunityReaction } from "@courselit/common-models";
 import { ReactionsBar } from "../reactions-bar";
+import { COMMUNITY_ADD_REACTION } from "@/ui-config/strings";
 
 jest.mock("../../ui/button", () => ({
     Button: ({ children, ...props }: any) => (
@@ -57,7 +58,7 @@ describe("ReactionsBar", () => {
         expect(screen.getByText("👍")).toBeTruthy();
         expect(screen.getByText("2")).toBeTruthy();
         expect(screen.getByText("❤️")).toBeTruthy();
-        expect(screen.getByLabelText("Add reaction")).toBeTruthy();
+        expect(screen.getByLabelText(COMMUNITY_ADD_REACTION)).toBeTruthy();
     });
 
     it("calls onReact when an existing pill is clicked", () => {

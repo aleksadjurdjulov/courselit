@@ -6,6 +6,14 @@ import {
     ProfileContext,
     ThemeContext,
 } from "@components/contexts";
+import {
+    COURSE_DISCUSSIONS_COMMENT_PLACEHOLDER,
+    COURSE_DISCUSSIONS_POST_COMMENT,
+    COURSE_DISCUSSIONS_POST_REPLY,
+    COURSE_DISCUSSIONS_REPLY,
+    COURSE_DISCUSSIONS_REPLY_PLACEHOLDER,
+    COURSE_DISCUSSIONS_VIEW_ALL,
+} from "@/ui-config/strings";
 
 const mockToast = jest.fn();
 const mockExec = jest.fn();
@@ -331,7 +339,7 @@ describe("ProductDiscussionPanel", () => {
         );
 
         expect(
-            screen.getByText("View all discussions").closest("a"),
+            screen.getByText(COURSE_DISCUSSIONS_VIEW_ALL).closest("a"),
         ).toHaveAttribute(
             "href",
             "/course/course-slug/course-1/discussions?preview=true&discussion=open&returnTo=%2Fdashboard%2Fproduct%2Fcourse-1",
@@ -406,10 +414,15 @@ describe("ProductDiscussionPanel", () => {
             expect(screen.getByText("Root comment")).toBeInTheDocument();
         });
 
-        fireEvent.change(screen.getByLabelText("Add a comment..."), {
-            target: { value: "A new comment" },
-        });
-        const postCommentButton = screen.getByText("Post Comment");
+        fireEvent.change(
+            screen.getByLabelText(COURSE_DISCUSSIONS_COMMENT_PLACEHOLDER),
+            {
+                target: { value: "A new comment" },
+            },
+        );
+        const postCommentButton = screen.getByText(
+            COURSE_DISCUSSIONS_POST_COMMENT,
+        );
         await waitFor(() => {
             expect(postCommentButton).not.toBeDisabled();
         });
@@ -430,20 +443,27 @@ describe("ProductDiscussionPanel", () => {
             expect(screen.getByText("First reply")).toBeInTheDocument();
         });
 
-        const replyButtons = screen.getAllByRole("button", { name: /reply/i });
+        const replyButtons = screen.getAllByRole("button", {
+            name: new RegExp(COURSE_DISCUSSIONS_REPLY, "i"),
+        });
         fireEvent.click(replyButtons[1]);
         await waitFor(() => {
-            expect(screen.getByLabelText("Add a reply...")).toHaveFocus();
+            expect(
+                screen.getByLabelText(COURSE_DISCUSSIONS_REPLY_PLACEHOLDER),
+            ).toHaveFocus();
         });
         expect(scrollIntoView).toHaveBeenCalledWith({
             block: "center",
             behavior: "smooth",
         });
 
-        fireEvent.change(screen.getByLabelText("Add a reply..."), {
-            target: { value: "Replying to a reply" },
-        });
-        const postReplyButton = screen.getByText("Post Reply");
+        fireEvent.change(
+            screen.getByLabelText(COURSE_DISCUSSIONS_REPLY_PLACEHOLDER),
+            {
+                target: { value: "Replying to a reply" },
+            },
+        );
+        const postReplyButton = screen.getByText(COURSE_DISCUSSIONS_POST_REPLY);
         await waitFor(() => {
             expect(postReplyButton).not.toBeDisabled();
         });

@@ -13,6 +13,7 @@ import UserModel from "@models/User";
 import CommunityPostSubscriberModel from "@models/CommunityPostSubscriber";
 import constants from "@/config/constants";
 import { Constants, TextEditorContent } from "@courselit/common-models";
+import { responses } from "@/config/strings";
 
 jest.mock("@/services/medialit");
 jest.mock("@/services/queue");
@@ -225,7 +226,7 @@ describe("createCommunityPost", () => {
                     category: "General",
                     ctx: regularCtx,
                 }),
-            ).rejects.toThrow("Item not found");
+            ).rejects.toThrow(responses.item_not_found);
         });
 
         it("should throw action_not_allowed for a user with no membership", async () => {
@@ -252,7 +253,7 @@ describe("createCommunityPost", () => {
                     category: "General",
                     ctx: noMemberCtx,
                 }),
-            ).rejects.toThrow("You do not have rights to perform this action");
+            ).rejects.toThrow(responses.action_not_allowed);
 
             await UserModel.deleteOne({ _id: noMemberUser._id });
         });
@@ -266,7 +267,7 @@ describe("createCommunityPost", () => {
                     category: "General",
                     ctx: commentOnlyCtx,
                 }),
-            ).rejects.toThrow("You do not have rights to perform this action");
+            ).rejects.toThrow(responses.action_not_allowed);
         });
 
         it("should throw invalid_category for a category not in the community", async () => {
@@ -278,7 +279,7 @@ describe("createCommunityPost", () => {
                     category: "Nonexistent Category",
                     ctx: regularCtx,
                 }),
-            ).rejects.toThrow("Invalid category");
+            ).rejects.toThrow(responses.invalid_category);
         });
     });
 

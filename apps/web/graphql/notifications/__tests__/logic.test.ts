@@ -14,6 +14,7 @@ import CourseModel from "@models/Course";
 import constants from "@/config/constants";
 import { Constants } from "@courselit/common-models";
 import { DiscussionActivityEventType } from "@/graphql/product-discussions/logic";
+import { responses } from "@/config/strings";
 
 const SUITE_PREFIX = `notification-preferences-${Date.now()}`;
 const id = (suffix: string) => `${SUITE_PREFIX}-${suffix}`;
@@ -220,7 +221,7 @@ describe("Notification Preferences", () => {
                 activityType: Constants.ActivityType.USER_CREATED,
                 channels: [Constants.NotificationChannel.APP],
             }),
-        ).rejects.toThrow("You do not have rights to perform this action");
+        ).rejects.toThrow(responses.action_not_allowed);
     });
 
     it("should allow updating general preference", async () => {

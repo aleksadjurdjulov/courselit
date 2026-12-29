@@ -3,6 +3,17 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import ProductDiscussionReportsPage from "../reports/page";
 import { AddressContext } from "@components/contexts";
 import { Constants } from "@courselit/common-models";
+import {
+    BUTTON_CONFIRM_TEXT,
+    COURSE_DISCUSSIONS_ADMIN_AUTHOR,
+    COURSE_DISCUSSIONS_ADMIN_CONTENT,
+    COURSE_DISCUSSIONS_ADMIN_DATE,
+    COURSE_DISCUSSIONS_ADMIN_LESSON,
+    COURSE_DISCUSSIONS_ADMIN_REASON,
+    COURSE_DISCUSSIONS_ADMIN_REJECTION_REASON_DEFAULT,
+    COURSE_DISCUSSIONS_ADMIN_REPORTED_BY,
+    COURSE_DISCUSSIONS_ADMIN_STATUS,
+} from "@/ui-config/strings";
 
 const mockToast = jest.fn();
 const mockExec = jest.fn();
@@ -194,7 +205,8 @@ describe("ProductDiscussionReportsPage", () => {
                         reportId: "report-1",
                         status: Constants.ProductDiscussionReportStatus
                             .REJECTED,
-                        rejectionReason: "Rejected by moderator",
+                        rejectionReason:
+                            COURSE_DISCUSSIONS_ADMIN_REJECTION_REASON_DEFAULT,
                     },
                 });
             }
@@ -214,13 +226,13 @@ describe("ProductDiscussionReportsPage", () => {
                 .getAllByRole("columnheader")
                 .map((header) => header.textContent),
         ).toEqual([
-            "Content",
-            "Lesson",
-            "Author",
-            "Reported by",
-            "Reason",
-            "Status",
-            "Date",
+            COURSE_DISCUSSIONS_ADMIN_CONTENT,
+            COURSE_DISCUSSIONS_ADMIN_LESSON,
+            COURSE_DISCUSSIONS_ADMIN_AUTHOR,
+            COURSE_DISCUSSIONS_ADMIN_REPORTED_BY,
+            COURSE_DISCUSSIONS_ADMIN_REASON,
+            COURSE_DISCUSSIONS_ADMIN_STATUS,
+            COURSE_DISCUSSIONS_ADMIN_DATE,
             "Actions",
         ]);
         expect(screen.getByText("Reported content")).toBeInTheDocument();
@@ -316,15 +328,16 @@ describe("ProductDiscussionReportsPage", () => {
         fireEvent.click(screen.getByText("Change"));
 
         await waitFor(() => {
-            expect(screen.getByText("Confirm")).toBeInTheDocument();
+            expect(screen.getByText(BUTTON_CONFIRM_TEXT)).toBeInTheDocument();
         });
-        fireEvent.click(screen.getByText("Confirm"));
+        fireEvent.click(screen.getByText(BUTTON_CONFIRM_TEXT));
 
         await waitFor(() => {
             expect(payloads[payloads.length - 1].variables).toEqual({
                 productId: "product-1",
                 reportId: "report-1",
-                rejectionReason: "Rejected by moderator",
+                rejectionReason:
+                    COURSE_DISCUSSIONS_ADMIN_REJECTION_REASON_DEFAULT,
             });
         });
         await waitFor(() => {

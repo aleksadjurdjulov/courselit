@@ -13,6 +13,7 @@ import UserModel from "@models/User";
 import InvoiceModel from "@models/Invoice";
 import constants from "@/config/constants";
 import { Constants } from "@courselit/common-models";
+import { responses } from "@/config/strings";
 
 jest.mock("@/services/medialit");
 jest.mock("@/services/queue");
@@ -127,7 +128,7 @@ describe("deleteCommunity - Comprehensive Test Suite", () => {
         it("should throw error if community not found", async () => {
             await expect(
                 deleteCommunity({ ctx: mockCtx, id: "nonexistent-comm" }),
-            ).rejects.toThrow("Item not found");
+            ).rejects.toThrow(responses.item_not_found);
         });
 
         it("should not delete disabled community without permission", async () => {

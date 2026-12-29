@@ -13,6 +13,7 @@ import UserModel from "@models/User";
 import CommunityPostSubscriberModel from "@models/CommunityPostSubscriber";
 import constants from "@/config/constants";
 import { Constants, TextEditorContent } from "@courselit/common-models";
+import { responses } from "@/config/strings";
 
 jest.mock("@/services/medialit");
 jest.mock("@/services/queue");
@@ -250,7 +251,7 @@ describe("updateCommunityPost", () => {
                     title: "Updated Title",
                     ctx: noMemberCtx,
                 }),
-            ).rejects.toThrow("You do not have rights to perform this action");
+            ).rejects.toThrow(responses.action_not_allowed);
 
             await UserModel.deleteOne({ _id: noMemberUser._id });
         });
@@ -263,7 +264,7 @@ describe("updateCommunityPost", () => {
                     title: "Updated Title",
                     ctx: otherMemberCtx,
                 }),
-            ).rejects.toThrow("You do not have rights to perform this action");
+            ).rejects.toThrow(responses.action_not_allowed);
         });
 
         it("should throw invalid_category for a category not in the community", async () => {
@@ -274,7 +275,7 @@ describe("updateCommunityPost", () => {
                     category: "Nonexistent Category",
                     ctx: regularCtx,
                 }),
-            ).rejects.toThrow("Invalid category");
+            ).rejects.toThrow(responses.invalid_category);
         });
 
         it("should throw item_not_found if the post is deleted", async () => {
@@ -290,7 +291,7 @@ describe("updateCommunityPost", () => {
                     title: "Updated",
                     ctx: regularCtx,
                 }),
-            ).rejects.toThrow("Item not found");
+            ).rejects.toThrow(responses.item_not_found);
         });
     });
 

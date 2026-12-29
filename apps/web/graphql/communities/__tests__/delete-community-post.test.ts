@@ -14,6 +14,7 @@ import UserModel from "@models/User";
 import CommunityPostSubscriberModel from "@models/CommunityPostSubscriber";
 import constants from "@/config/constants";
 import { Constants } from "@courselit/common-models";
+import { responses } from "@/config/strings";
 
 jest.mock("@/services/medialit");
 jest.mock("@/services/queue");
@@ -239,7 +240,7 @@ describe("deleteCommunityPost", () => {
                     postId: existingPost.postId,
                     ctx: noMemberCtx,
                 }),
-            ).rejects.toThrow("Item not found");
+            ).rejects.toThrow(responses.item_not_found);
 
             await UserModel.deleteOne({ _id: noMemberUser._id });
         });
@@ -251,7 +252,7 @@ describe("deleteCommunityPost", () => {
                     postId: existingPost.postId,
                     ctx: otherMemberCtx, // they are a member, but didn't write it
                 }),
-            ).rejects.toThrow("Item not found");
+            ).rejects.toThrow(responses.item_not_found);
         });
     });
 

@@ -11,6 +11,7 @@ import DomainModel from "@models/Domain";
 import UserModel from "@models/User";
 import constants from "@/config/constants";
 import { Constants } from "@courselit/common-models";
+import { responses } from "@/config/strings";
 
 jest.mock("@/services/queue");
 jest.mock("nanoid", () => ({
@@ -172,7 +173,7 @@ describe("Community Slug Tests", () => {
                     slug: "community-two",
                     ctx: mockCtx,
                 }),
-            ).rejects.toThrow("slug is already in use");
+            ).rejects.toThrow(responses.page_id_already_exists);
         });
 
         it("should not change slug when same slug is submitted", async () => {

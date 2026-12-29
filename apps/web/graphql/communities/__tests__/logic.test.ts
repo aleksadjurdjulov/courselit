@@ -34,6 +34,7 @@ import {
     Constants,
     TextEditorContent,
 } from "@courselit/common-models";
+import { responses } from "@/config/strings";
 
 jest.mock("@/services/queue");
 
@@ -1016,7 +1017,7 @@ describe("Community Logic - Reactions", () => {
                 postId: post.postId,
                 emoji: "🚀",
             }),
-        ).rejects.toThrow("Invalid input");
+        ).rejects.toThrow(responses.invalid_input);
     });
 
     it("toggles comment and reply reactions", async () => {

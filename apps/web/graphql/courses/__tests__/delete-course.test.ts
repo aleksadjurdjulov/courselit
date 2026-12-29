@@ -21,6 +21,7 @@ import ProductDiscussionSubscriberModel from "@models/ProductDiscussionSubscribe
 import RateLimitEventModel from "@models/RateLimitEvent";
 import constants from "@/config/constants";
 import { Constants } from "@courselit/common-models";
+import { responses } from "@/config/strings";
 
 jest.mock("@/services/medialit");
 jest.mock("@/services/queue");
@@ -185,7 +186,7 @@ describe("deleteCourse - Comprehensive Test Suite", () => {
 
             await expect(
                 deleteCourse(course.courseId, noPermCtx),
-            ).rejects.toThrow("Item not found");
+            ).rejects.toThrow(responses.item_not_found);
         });
 
         it("should throw error if course does not exist", async () => {
@@ -1536,7 +1537,7 @@ describe("deleteCourse - Comprehensive Test Suite", () => {
             // This is expected behavior
             await expect(
                 deleteCourse(course.courseId, mockCtx),
-            ).rejects.toThrow("Item not found");
+            ).rejects.toThrow(responses.item_not_found);
         });
 
         it("should handle course without any related entities", async () => {

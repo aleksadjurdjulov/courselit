@@ -1,6 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import ProductDiscussions from "../product-discussions";
+import { TOAST_TITLE_SUCCESS } from "@/ui-config/strings";
 
 const mockToast = jest.fn();
 const mockExec = jest.fn();
@@ -81,7 +82,7 @@ describe("ProductDiscussions", () => {
         });
         expect(mockToast).toHaveBeenCalledWith(
             expect.objectContaining({
-                title: "Success",
+                title: TOAST_TITLE_SUCCESS,
             }),
         );
     });

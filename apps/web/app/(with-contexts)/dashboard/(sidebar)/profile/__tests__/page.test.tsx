@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import ProfilePage from "../page";
 import { AddressContext, ProfileContext } from "@components/contexts";
+import { BUTTON_SAVE } from "@/ui-config/strings";
 
 const mockToast = jest.fn();
 const mockExec = jest.fn();
@@ -189,7 +190,7 @@ describe("ProfilePage", () => {
             },
         });
 
-        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+        fireEvent.click(screen.getByRole("button", { name: BUTTON_SAVE }));
 
         await waitFor(() => {
             expect(mockSetProfile).toHaveBeenCalledTimes(1);

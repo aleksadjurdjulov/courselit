@@ -1,4 +1,5 @@
 import { formatCourse } from "../helpers";
+import { responses } from "@/config/strings";
 
 describe("course helpers formatCourse", () => {
     const makeCourse = () =>
@@ -66,7 +67,9 @@ describe("course helpers formatCourse", () => {
     });
 
     it("throws item_not_found instead of reading properties from a null course", () => {
-        expect(() => formatCourse(null as any)).toThrow("Item not found");
+        expect(() => formatCourse(null as any)).toThrow(
+            responses.item_not_found,
+        );
     });
 
     it("maps backend effective preview state", () => {

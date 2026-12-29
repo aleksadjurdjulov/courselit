@@ -8,6 +8,7 @@ import PageModel from "@models/Page";
 import DomainModel from "@models/Domain";
 import UserModel from "@models/User";
 import constants from "@/config/constants";
+import { responses } from "@/config/strings";
 
 jest.mock("@/services/medialit", () => ({
     deleteMedia: jest.fn().mockResolvedValue(true),
@@ -171,7 +172,7 @@ describe("Course Slug Tests", () => {
                     { id: course1.courseId, slug: "second-course" },
                     mockCtx,
                 ),
-            ).rejects.toThrow("slug is already in use");
+            ).rejects.toThrow(responses.page_id_already_exists);
         });
 
         it("should not change anything when same slug is submitted", async () => {
@@ -204,7 +205,7 @@ describe("Course Slug Tests", () => {
                     { id: course2.courseId, title: "Title Collision" },
                     mockCtx,
                 ),
-            ).rejects.toThrow("slug is already in use");
+            ).rejects.toThrow(responses.page_id_already_exists);
         });
     });
 });
