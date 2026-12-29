@@ -34,6 +34,7 @@ export const useCommunity = (id?: string | null) => {
                     banner
                     categories
                     autoAcceptMembers
+                    defaultMemberRole
                     joiningReasonText
                     pageId
                     paymentPlans {

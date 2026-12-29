@@ -21,6 +21,10 @@ import {
     COMMUNITY_MANAGE_CATEGORY_PLACEHOLDER,
     COMMUNITY_MANAGE_CATEGORY_REMOVE,
     COMMUNITY_MANAGE_CATEGORY_SELECT,
+    COMMUNITY_MANAGE_DEFAULT_ROLE_COMMENT,
+    COMMUNITY_MANAGE_DEFAULT_ROLE_DESCRIPTION,
+    COMMUNITY_MANAGE_DEFAULT_ROLE_LABEL,
+    COMMUNITY_MANAGE_DEFAULT_ROLE_POST,
     COMMUNITY_MANAGE_DELETE_ACTION,
     COMMUNITY_MANAGE_DELETE_BUTTON,
     COMMUNITY_MANAGE_DELETE_CONFIRM_KEYWORD,
@@ -137,6 +141,7 @@ export default function Page(props: {
     const [slug, setSlug] = useState("");
     const [enabled, setEnabled] = useState(false);
     const [autoAcceptMembers, setAutoAcceptMembers] = useState(true);
+    const [defaultMemberRole, setDefaultMemberRole] = useState("POST");
     const [banner, setBanner] = useState(TextEditorEmptyDoc);
     const [description, setDescription] = useState(TextEditorEmptyDoc);
     const [refresh, setRefresh] = useState(0);
@@ -229,6 +234,7 @@ export default function Page(props: {
         }
         setCategories(community.categories);
         setAutoAcceptMembers(community.autoAcceptMembers);
+        setDefaultMemberRole(community.defaultMemberRole || "POST");
         setJoiningReasonText(community.joiningReasonText || "");
         setPageId(community.pageId);
         setPaymentPlans(community.paymentPlans);
@@ -247,6 +253,7 @@ export default function Page(props: {
                 $description: String
                 $enabled: Boolean
                 $autoAcceptMembers: Boolean
+                $defaultMemberRole: MembershipRoleType
                 $joiningReasonText: String
             ) {
                 community: updateCommunity(
@@ -256,6 +263,7 @@ export default function Page(props: {
                     description: $description
                     enabled: $enabled
                     autoAcceptMembers: $autoAcceptMembers
+                    defaultMemberRole: $defaultMemberRole
                     joiningReasonText: $joiningReasonText
                 ) {
                     communityId
@@ -266,6 +274,7 @@ export default function Page(props: {
                     banner
                     categories
                     autoAcceptMembers
+                    defaultMemberRole
                     joiningReasonText
                     pageId
                     paymentPlans {
@@ -304,6 +313,7 @@ export default function Page(props: {
                     description: JSON.stringify(description),
                     enabled,
                     autoAcceptMembers,
+                    defaultMemberRole,
                     joiningReasonText,
                 },
             })
@@ -346,6 +356,7 @@ export default function Page(props: {
                     banner
                     categories
                     autoAcceptMembers
+                    defaultMemberRole
                     joiningReasonText
                     pageId
                     paymentPlans {
@@ -679,6 +690,38 @@ export default function Page(props: {
                             checked={autoAcceptMembers}
                             onCheckedChange={setAutoAcceptMembers}
                         />
+                    </div>
+                    <div className="flex items-center justify-between gap-4">
+                        <div className="space-y-0.5">
+                            <Label
+                                htmlFor="defaultMemberRole"
+                                className="font-semibold"
+                            >
+                                {COMMUNITY_MANAGE_DEFAULT_ROLE_LABEL}
+                            </Label>
+                            <p className="text-sm text-muted-foreground">
+                                {COMMUNITY_MANAGE_DEFAULT_ROLE_DESCRIPTION}
+                            </p>
+                        </div>
+                        <Select
+                            value={defaultMemberRole}
+                            onValueChange={setDefaultMemberRole}
+                        >
+                            <SelectTrigger
+                                id="defaultMemberRole"
+                                className="w-[260px]"
+                            >
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="COMMENT">
+                                    {COMMUNITY_MANAGE_DEFAULT_ROLE_COMMENT}
+                                </SelectItem>
+                                <SelectItem value="POST">
+                                    {COMMUNITY_MANAGE_DEFAULT_ROLE_POST}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
                     <FormField
                         value={joiningReasonText}

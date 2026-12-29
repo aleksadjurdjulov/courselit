@@ -969,6 +969,13 @@ export const COMMUNITY_MANAGE_ENABLED_DESCRIPTION =
 export const COMMUNITY_MANAGE_AUTO_ACCEPT_LABEL = "Automatski prihvati članove";
 export const COMMUNITY_MANAGE_AUTO_ACCEPT_DESCRIPTION =
     "Automatski prihvati nove članove";
+export const COMMUNITY_MANAGE_DEFAULT_ROLE_LABEL =
+    "Podrazumevana uloga novih članova";
+export const COMMUNITY_MANAGE_DEFAULT_ROLE_DESCRIPTION =
+    "Šta novi članovi mogu da rade kada se pridruže. Ne menja uloge postojećih članova.";
+export const COMMUNITY_MANAGE_DEFAULT_ROLE_COMMENT = "Samo komentarisanje";
+export const COMMUNITY_MANAGE_DEFAULT_ROLE_POST =
+    "Objavljivanje i komentarisanje";
 export const COMMUNITY_MANAGE_JOINING_REASON_LABEL =
     "Tekst za razlog pridruživanja";
 export const COMMUNITY_MANAGE_JOINING_REASON_PLACEHOLDER =

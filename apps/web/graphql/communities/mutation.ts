@@ -33,9 +33,11 @@ import {
     CommunityMedia,
     CommunityReportType,
     Media,
+    MembershipRole,
     TextEditorContent,
 } from "@courselit/common-models";
 import mediaTypes from "../media/types";
+import userTypes from "../users/types";
 
 const mutations = {
     createCommunity: {
@@ -56,6 +58,7 @@ const mutations = {
             enabled: { type: GraphQLBoolean },
             banner: { type: GraphQLString },
             autoAcceptMembers: { type: GraphQLBoolean },
+            defaultMemberRole: { type: userTypes.membershipRoleType },
             joiningReasonText: { type: GraphQLString },
             featuredImage: { type: mediaTypes.mediaInputType },
         },
@@ -69,6 +72,7 @@ const mutations = {
                 enabled,
                 banner,
                 autoAcceptMembers,
+                defaultMemberRole,
                 joiningReasonText,
                 featuredImage,
             }: {
@@ -79,6 +83,7 @@ const mutations = {
                 enabled?: boolean;
                 banner?: string;
                 autoAcceptMembers?: boolean;
+                defaultMemberRole?: MembershipRole;
                 joiningReasonText?: string;
                 featuredImage?: Media;
             },
@@ -93,6 +98,7 @@ const mutations = {
                 enabled,
                 banner,
                 autoAcceptMembers,
+                defaultMemberRole,
                 joiningReasonText,
                 featuredImage,
             }),

@@ -18,16 +18,19 @@ export async function activateMembership(
     }
 
     if (membership.entityType === Constants.MembershipEntityType.COMMUNITY) {
+        const community = await CommunityModel.findOne<Community>({
+            communityId: membership.entityId,
+        });
+        const defaultMemberRole =
+            community?.defaultMemberRole || Constants.MembershipRole.POST;
+
         if (paymentPlan?.type === Constants.PaymentPlanType.FREE) {
-            const community = await CommunityModel.findOne<Community>({
-                communityId: membership.entityId,
-            });
             if (community) {
                 membership.status = community.autoAcceptMembers
                     ? Constants.MembershipStatus.ACTIVE
                     : Constants.MembershipStatus.PENDING;
                 (membership.role = community.autoAcceptMembers
-                    ? Constants.MembershipRole.POST
+                    ? defaultMemberRole
                     : Constants.MembershipRole.COMMENT),
                     (membership.joiningReason = community.autoAcceptMembers
                         ? `Auto accepted`
@@ -35,7 +38,7 @@ export async function activateMembership(
             }
         } else {
             membership.status = Constants.MembershipStatus.ACTIVE;
-            membership.role = Constants.MembershipRole.POST;
+            membership.role = defaultMemberRole;
         }
         if (
             membership.status === Constants.MembershipStatus.ACTIVE &&

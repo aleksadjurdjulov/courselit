@@ -235,6 +235,7 @@ export async function getCommunities({
         enabled: community.enabled,
         categories: community.categories,
         autoAcceptMembers: community.autoAcceptMembers,
+        defaultMemberRole: community.defaultMemberRole,
         description: community.description,
         pageId: community.pageId,
         products: community.products,
@@ -291,6 +292,7 @@ export async function updateCommunity({
     enabled,
     banner,
     autoAcceptMembers,
+    defaultMemberRole,
     joiningReasonText,
     featuredImage,
 }: {
@@ -302,6 +304,7 @@ export async function updateCommunity({
     enabled?: boolean;
     banner?: string;
     autoAcceptMembers?: boolean;
+    defaultMemberRole?: MembershipRole;
     joiningReasonText?: string;
     featuredImage?: Media;
 }): Promise<Community> {
@@ -398,6 +401,13 @@ export async function updateCommunity({
 
     if (autoAcceptMembers !== undefined) {
         community.autoAcceptMembers = autoAcceptMembers;
+    }
+
+    if (defaultMemberRole) {
+        if (defaultMemberRole === Constants.MembershipRole.MODERATE) {
+            throw new Error(responses.invalid_input);
+        }
+        community.defaultMemberRole = defaultMemberRole;
     }
 
     if (joiningReasonText !== undefined) {
@@ -589,7 +599,7 @@ export async function joinCommunity({
                 ? Constants.MembershipStatus.ACTIVE
                 : Constants.MembershipStatus.PENDING,
             role: community.autoAcceptMembers
-                ? Constants.MembershipRole.POST
+                ? community.defaultMemberRole || Constants.MembershipRole.POST
                 : Constants.MembershipRole.COMMENT,
             joiningReason,
         });
@@ -1295,6 +1305,7 @@ async function formatCommunity(
         enabled: community.enabled,
         categories: community.categories,
         autoAcceptMembers: community.autoAcceptMembers,
+        defaultMemberRole: community.defaultMemberRole,
         description: community.description,
         pageId: community.pageId,
         products: community.products,

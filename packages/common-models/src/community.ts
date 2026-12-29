@@ -1,5 +1,8 @@
 import { Media } from "./media";
+import { MembershipRole } from "./membership";
 import { TextEditorContent } from "./text-editor-content";
+
+export type CommunityDefaultMemberRole = Exclude<MembershipRole, "moderate">;
 
 export interface Community {
     communityId: string;
@@ -13,6 +16,7 @@ export interface Community {
     pageId: string;
     products: string[];
     autoAcceptMembers: boolean;
+    defaultMemberRole?: CommunityDefaultMemberRole;
     defaultPaymentPlan?: string;
     featuredImage?: Media;
     membersCount: number;

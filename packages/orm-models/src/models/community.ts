@@ -1,4 +1,4 @@
-import { Community } from "@courselit/common-models";
+import { Community, Constants } from "@courselit/common-models";
 import { generateUniqueId } from "@courselit/utils";
 import mongoose from "mongoose";
 import { MediaSchema } from "./media";
@@ -26,6 +26,14 @@ export const CommunitySchema = new mongoose.Schema<InternalCommunity>(
         enabled: { type: Boolean, default: false },
         categories: { type: [String], default: ["General"] },
         autoAcceptMembers: { type: Boolean, default: true },
+        defaultMemberRole: {
+            type: String,
+            enum: [
+                Constants.MembershipRole.COMMENT,
+                Constants.MembershipRole.POST,
+            ],
+            default: Constants.MembershipRole.POST,
+        },
         joiningReasonText: { type: String },
         pageId: { type: String, required: true },
         defaultPaymentPlan: { type: String },

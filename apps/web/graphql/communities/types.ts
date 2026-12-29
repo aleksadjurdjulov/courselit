@@ -49,6 +49,7 @@ const community = new GraphQLObjectType({
         enabled: { type: GraphQLBoolean },
         categories: { type: new GraphQLList(GraphQLString) },
         autoAcceptMembers: { type: GraphQLBoolean },
+        defaultMemberRole: { type: userTypes.membershipRoleType },
         joiningReasonText: { type: GraphQLString },
         pageId: { type: new GraphQLNonNull(GraphQLString) },
         paymentPlans: {

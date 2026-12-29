@@ -109,4 +109,36 @@ describe("payment helpers", () => {
             paymentPlan,
         });
     });
+
+    it.each([
+        [Constants.PaymentPlanType.FREE],
+        [Constants.PaymentPlanType.ONE_TIME],
+    ])(
+        "uses the community's default member role for %s plans",
+        async (planType) => {
+            (CommunityModel.findOne as jest.Mock).mockResolvedValue({
+                autoAcceptMembers: true,
+                defaultMemberRole: Constants.MembershipRole.COMMENT,
+            });
+
+            const membership = {
+                status: Constants.MembershipStatus.PENDING,
+                entityType: Constants.MembershipEntityType.COMMUNITY,
+                entityId: "community-123",
+                userId: "user-123",
+                save: jest.fn().mockResolvedValue(undefined),
+            };
+
+            await activateMembership(
+                { _id: new mongoose.Types.ObjectId() } as any,
+                membership as any,
+                { type: planType } as any,
+            );
+
+            expect(membership.status).toBe(Constants.MembershipStatus.ACTIVE);
+            expect((membership as any).role).toBe(
+                Constants.MembershipRole.COMMENT,
+            );
+        },
+    );
 });
